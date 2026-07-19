@@ -1,5 +1,6 @@
 import os
 import builtins
+import shutil
 
 # ---- Redirect lwcc's hardcoded /.lwcc path to a writable location on cloud servers ----
 _LWCC_FROM = "/.lwcc"
@@ -20,8 +21,29 @@ os.makedirs = lambda path, *a, **k: _original_makedirs(_redirect(path), *a, **k)
 _original_isfile = os.path.isfile
 os.path.isfile = lambda path: _original_isfile(_redirect(path))
 
+_original_isdir = os.path.isdir
+os.path.isdir = lambda path: _original_isdir(_redirect(path))
+
 _original_exists = os.path.exists
 os.path.exists = lambda path: _original_exists(_redirect(path))
+
+_original_listdir = os.listdir
+os.listdir = lambda path=".": _original_listdir(_redirect(path))
+
+_original_stat = os.stat
+os.stat = lambda path, *a, **k: _original_stat(_redirect(path), *a, **k)
+
+_original_remove = os.remove
+os.remove = lambda path, *a, **k: _original_remove(_redirect(path), *a, **k)
+
+_original_rename = os.rename
+os.rename = lambda src, dst, *a, **k: _original_rename(_redirect(src), _redirect(dst), *a, **k)
+
+_original_replace = os.replace
+os.replace = lambda src, dst, *a, **k: _original_replace(_redirect(src), _redirect(dst), *a, **k)
+
+_original_move = shutil.move
+shutil.move = lambda src, dst, *a, **k: _original_move(_redirect(src), _redirect(dst), *a, **k)
 
 _original_open = builtins.open
 def _patched_open(path, *a, **k):
@@ -32,6 +54,7 @@ builtins.open = _patched_open
 
 os.makedirs(_LWCC_TO, exist_ok=True)
 # ---- End redirect ----
+
 import streamlit as st
 import pandas as pd
 from datetime import datetime
