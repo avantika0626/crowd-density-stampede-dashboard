@@ -1,0 +1,23 @@
+# Virtual environment
+venv/
+
+# VS Code settings
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated reports
+*.csv
+*.pdf
+
+# Logs
+*.log
+
+# Git installer
+Git-*.exe
+
+# System files
+.DS_Store
+Thumbs.db
