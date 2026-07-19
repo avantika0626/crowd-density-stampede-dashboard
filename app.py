@@ -1,6 +1,37 @@
 import os
-os.environ["HOME"] = "/tmp"
+import builtins
 
+# ---- Redirect lwcc's hardcoded /.lwcc path to a writable location on cloud servers ----
+_LWCC_FROM = "/.lwcc"
+_LWCC_TO = "/tmp/.lwcc"
+
+def _redirect(path):
+    path_str = str(path)
+    if path_str.startswith(_LWCC_FROM):
+        return _LWCC_TO + path_str[len(_LWCC_FROM):]
+    return path_str
+
+_original_mkdir = os.mkdir
+os.mkdir = lambda path, *a, **k: _original_mkdir(_redirect(path), *a, **k)
+
+_original_makedirs = os.makedirs
+os.makedirs = lambda path, *a, **k: _original_makedirs(_redirect(path), *a, **k)
+
+_original_isfile = os.path.isfile
+os.path.isfile = lambda path: _original_isfile(_redirect(path))
+
+_original_exists = os.path.exists
+os.path.exists = lambda path: _original_exists(_redirect(path))
+
+_original_open = builtins.open
+def _patched_open(path, *a, **k):
+    if isinstance(path, (str, os.PathLike)) and str(path).startswith(_LWCC_FROM):
+        path = _redirect(path)
+    return _original_open(path, *a, **k)
+builtins.open = _patched_open
+
+os.makedirs(_LWCC_TO, exist_ok=True)
+# ---- End redirect ----
 import streamlit as st
 import pandas as pd
 from datetime import datetime
