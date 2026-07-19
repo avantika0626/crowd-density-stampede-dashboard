@@ -52,7 +52,15 @@ def _patched_open(path, *a, **k):
     return _original_open(path, *a, **k)
 builtins.open = _patched_open
 
+_original_os_open = os.open
+def _patched_os_open(path, flags, mode=0o777, *a, **k):
+    if isinstance(path, str) and path.startswith(_LWCC_FROM):
+        path = _redirect(path)
+    return _original_os_open(path, flags, mode, *a, **k)
+os.open = _patched_os_open
+
 os.makedirs(_LWCC_TO, exist_ok=True)
+os.makedirs('/.lwcc/weights', exist_ok=True)
 # ---- End redirect ----
 
 import streamlit as st
